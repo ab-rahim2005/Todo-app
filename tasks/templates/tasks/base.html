@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Todo App{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  body { background-color: #f8f9fa; }
+  .navbar { background-color: #1a1a2e; }
+  .navbar-brand, .nav-link { color: #e0e0e0 !important; }
+  .nav-link:hover { color: #ffffff !important; }
+  .status-badge-Pending { background-color: #fff3cd; color: #856404; }
+  .status-badge-Completed { background-color: #d1e7dd; color: #0f5132; }
+  .status-badge-Incomplete { background-color: #f8d7da; color: #842029; }
+  .task-card { transition: transform 0.1s; }
+  .task-card:hover { transform: translateY(-2px); }
+  .filter-btn.active { background-color: #1a1a2e !important; color: white !important; border-color: #1a1a2e !important; }
+  .btn-primary-dark { background-color: #1a1a2e; color: white; border: none; }
+  .btn-primary-dark:hover { background-color: #2d2d4e; color: white; }
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg mb-4">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">✅ Todo App</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+        {% if user.is_authenticated %}
+          <li class="nav-item"><span class="nav-link">👤 {{ user.username }}</span></li>
+          <li class="nav-item"><a href="{% url 'password_update' %}" class="nav-link">🔑 Change Password</a></li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'logout' %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-light ms-2">Logout</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="nav-item"><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+          <li class="nav-item"><a href="{% url 'register' %}" class="btn btn-sm btn-outline-light ms-2">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="container">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
